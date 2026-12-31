@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Laravel Validation: Rules, Form Requests and Messages | Demo</title>
+  <link rel="icon" href="data:,">
+  <link rel="canonical" href="https://blog.zimin.dev/laravel-validation-form-request-rules/">
+  <style>
+    /* demo page: background, font and form controls */
+    :root { color-scheme: dark; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; padding: 24px; font: 1rem/1.5 system-ui, sans-serif; color: #e6edf3; background: #0d1117; }
+    a { color: #79c0ff; }
+    code { padding: 2px 6px; background: #21262d; border-radius: 5px; }
+    button { padding: 11px 20px; font: inherit; color: #fff; background: #1f6feb; border: 0; border-radius: 10px; cursor: pointer; }
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), select, textarea { padding: 10px 12px; font: inherit; border: 2px solid #484f58; border-radius: 10px; }
+  </style>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<label for="code">Change the code and press Run (or Ctrl+Enter)</label>
+<textarea id="code" rows="16" spellcheck="false" autocapitalize="off">&lt;?php
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
+
+$input = [
+    'name' =&gt; 'Olena',
+    'email' =&gt; 'olena@',
+    'age' =&gt; 15,
+    'delivery' =&gt; 'pigeon',
+    'items' =&gt; [
+        ['id' =&gt; 1, 'count' =&gt; 2],
+        ['id' =&gt; 2, 'count' =&gt; 0],
+    ],
+];
+
+$validator = Validator::make($input, [
+    'name' =&gt; ['required', 'string', 'max:80'],
+    'email' =&gt; ['required', 'email'],
+    'age' =&gt; ['required', 'integer', 'between:18,120'],
+    'delivery' =&gt; ['required', Rule::in(['post', 'courier'])],
+    'address' =&gt; ['required_if:delivery,courier'],
+    'items' =&gt; ['required', 'array', 'min:1'],
+    'items.*.count' =&gt; ['integer', 'min:1'],
+], [
+    'age.between' =&gt; 'We sell only to adults',
+], [
+    'items.*.count' =&gt; 'quantity',
+]);
+
+if ($validator-&gt;fails()) {
+    foreach ($validator-&gt;errors()-&gt;messages() as $field =&gt; $texts) {
+        echo "❌ $field: $texts[0]\n";
+    }
+} else {
+    print_r($validator-&gt;validated());
+}</textarea>
+<button type="button" id="run">▶ Run</button>
+<span id="status" role="status">A saved result. Run downloads PHP and Laravel (8 MB)</span>
+<pre id="output" tabindex="0">
+❌ email: The email field must be a valid email address.
+❌ age: We sell only to adults
+❌ delivery: The selected delivery is invalid.
+❌ items.1.count: The quantity field must be at least 1.
+</pre>
+  <script src="script.js"></script>
+</body>
+</html>
